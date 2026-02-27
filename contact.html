@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<!--
+  ╔══════════════════════════════════════════════════════════╗
+  ║  CONTACT.HTML — Indore Smart City                        ║
+  ║  PURPOSE: Contact info + live complaint submission form  ║
+  ╚══════════════════════════════════════════════════════════╝
+-->
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact | Indore Smart City</title>
+
+  <!-- Google Fonts — beautiful font for headings and body -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome — icon library (phone icon, mail icon, etc.) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- Our shared stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+
+  <style>
+    /* ═══════════════════════════════════════════════════════════
+       CSS VARIABLES — Shared color palette
+    ═══════════════════════════════════════════════════════════ */
+    :root {
+      --navy:    #0b1d3a;
+      --saffron: #ff9933;
+      --green:   #138808;
+      --white:   #ffffff;
+      --light:   #f0f4fb;
+      --shadow:  0 8px 32px rgba(11, 29, 58, 0.13);
+    }
+
+    /* ── BODY ─────────────────────────────────────────────── */
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: var(--light);
+      /* We use CSS variable -- if we change --light in :root, it updates everywhere */
+      min-height: 100vh;
+      padding-top: 70px;
+      /* 70px = navbar height. Without this, top content hides UNDER the navbar */
+    }
+
+    /* ── TRICOLOR DECORATIVE BAR ──────────────────────────── */
+    .tricolor-bar {
+      height: 5px;
+      background: linear-gradient(to right,
+        var(--saffron) 33.3%,   /* Saffron = first 1/3 */
+        white          33.3% 66.6%, /* White = middle 1/3 */
+        var(--green)   66.6%    /* Green = last 1/3 */
+      );
+    }
+
+    /* ── HERO BANNER ──────────────────────────────────────── */
+    .page-hero {
+      background: linear-gradient(135deg, var(--navy) 0%, #1a3a6b 100%);
+      /*
+        linear-gradient(angle, color1, color2)
+        135deg = diagonal direction (↘)
+        Creates depth with dark-to-less-dark navy
+      */
+      color: white;
+      padding: 50px 40px 40px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Decorative circle in hero background */
+    .page-hero::before,
+    .page-hero::after {
+      /*
+        ::before and ::after = CSS pseudo-elements
+        They create "ghost" elements purely for decoration
+        content: "" is required even if empty
+      */
+      content: "";
+      position: absolute;  /* Positioned within the hero */
+      border-radius: 50%;  /* Perfect circles */
+      background: rgba(255,255,255,0.05); /* Very faint white */
+    }
+
+    .page-hero::before { width: 300px; height: 300px; top: -80px; right: -60px; }
+    .page-hero::after  { width: 200px; height: 200px; bottom: -60px; left: -40px; }
+
+    .page-hero h1 {
+      font-size: 2.4rem;
+      font-weight: 800;
+      position: relative; /* Ensures it sits ABOVE the ::before circles */
+      z-index: 1;          /* Higher = on top */
+    }
+
+    .page-hero p {
+      opacity: 0.82;
+      position: relative;
+      z-index: 1;
+      margin-top: 8px;
+    }
+
+    /* ── MAIN CONTENT WRAPPER ─────────────────────────────── */
+    .contact-wrapper {
+      max-width: 1050px;
+      margin: 40px auto;
+      /* auto for left/right → horizontally centers the block */
+      padding: 0 24px 60px;
+
+      display: grid;
+      /* display: grid → Enables CSS Grid layout */
+      grid-template-columns: 1fr 1.4fr;
+      /*
+        1fr → 1 fraction of space → contact info column
+        1.4fr → 1.4 fractions → form column (slightly wider)
+        Total = 2.4 parts. 1fr = 1/2.4 = ~42%, 1.4fr = 1.4/2.4 = ~58%
+      */
+      gap: 28px;
+      align-items: start;
+      /* align-items: start → Don't stretch cards to equal height */
+    }
+
+    /* ── CONTACT INFO COLUMN (LEFT SIDE) ──────────────────── */
+    .contact-info {
+      display: flex;
+      flex-direction: column;
+      /* flex-direction: column → Stack children VERTICALLY */
+      gap: 20px;
+    }
+
+    /* Individual contact card */
+    .contact-card {
+      background: white;
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      border-top: 4px solid var(--navy);
+      /* border-top → Adds a colored top accent line */
+      transition: transform 0.2s;
+      animation: fadeInLeft 0.5s ease both;
+      /* Custom animation defined at bottom of CSS */
+    }
+
+    .contact-card:hover { transform: translateY(-4px); }
+    /* translateY(-4px) → Moves card 4px upward on hover = "lifting" effect */
+
+    .contact-card h3 {
+      color: var(--navy);
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Icon circle */
+    .contact-card h3 i {
+      width: 34px; height: 34px;
+      background: var(--navy);
+      color: white;
+      border-radius: 50%;
+      /* border-radius: 50% → Circle */
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+      /* flex-shrink: 0 → Don't shrink this icon even if space is tight */
+    }
+
+    /* Each line inside contact card */
+    .contact-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid #f0f4fb;
+      /* Thin line separator between items */
+      font-size: 0.88rem;
+      color: #374151;
+    }
+
+    .contact-item:last-child { border-bottom: none; }
+    /* :last-child → Targets only the LAST element of this type inside its parent */
+
+    .contact-item i {
+      color: var(--saffron);
+      margin-top: 2px;
+      flex-shrink: 0;
+      width: 16px;
+      text-align: center;
+    }
+
+    /* Social media links row */
+    .social-links {
+      display: flex;
+      gap: 12px;
+      margin-top: 6px;
+    }
+
+    .social-btn {
+      width: 40px; height: 40px;
+      border-radius: 10px;
+      /* border-radius: 10px → Slightly rounded corners */
+      background: var(--navy);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      font-size: 1rem;
+      transition: background 0.2s, transform 0.2s;
+    }
+
+    .social-btn:hover {
+      background: var(--saffron);
+      transform: translateY(-3px);
+    }
+
+    /* Map embed wrapper */
+    .map-card {
+      background: white;
+      border-radius: 14px;
+      overflow: hidden;
+      /* overflow: hidden → Clips the map to rounded corners */
+      box-shadow: var(--shadow);
+    }
+
+    .map-card iframe {
+      width: 100%;
+      height: 200px;
+      border: none;
+      /* border: none → Removes default iframe border */
+      display: block;
+    }
+
+    /* ── FORM COLUMN (RIGHT SIDE) ─────────────────────────── */
+    .form-card {
+      background: white;
+      border-radius: 14px;
+      padding: 32px;
+      box-shadow: var(--shadow);
+      border-top: 4px solid var(--saffron);
+      animation: fadeInRight 0.5s ease both;
+    }
+
+    .form-card h2 {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 6px;
+    }
+
+    .form-card > p {
+      font-size: 0.88rem;
+      color: #666;
+      margin-bottom: 24px;
+    }
+
+    /* Each form group = label + input pair */
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      /* display: block → Makes label take full width, pushes input to next line */
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--navy);
+      margin-bottom: 6px;
+    }
+
+    /* Style for input, textarea, and select elements */
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+      width: 100%;
+      /* width: 100% → Takes full width of its container */
+      padding: 11px 14px;
+      border: 1.5px solid #d1d5db;
+      border-radius: 8px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.88rem;
+      color: #1f2937;
+      background: #fafafa;
+      outline: none;
+      /* outline: none → Remove default browser focus ring (we'll add our own) */
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    /* When user clicks into a field (focused state) */
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus {
+      border-color: var(--navy);
+      /* Blue border indicates this field is active */
+      background: white;
+      box-shadow: 0 0 0 3px rgba(11,29,58,0.1);
+      /* Soft glow ring around focused element */
+    }
+
+    .form-group textarea { 
+      resize: vertical; 
+      /* resize: vertical → User can resize height but NOT width (avoids layout breaks) */
+      min-height: 100px; 
+    }
+
+    /* 2-column row for name + email */
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      /* Two equal columns side by side */
+      gap: 14px;
+    }
+
+    /* Submit button */
+    .submit-btn {
+      width: 100%;
+      padding: 13px;
+      background: var(--navy);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      /* cursor: pointer → Hand cursor on hover */
+      transition: background 0.2s, transform 0.15s;
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .submit-btn:hover {
+      background: #1a3a6b;
+      transform: translateY(-2px);
+    }
+
+    .submit-btn:active { transform: translateY(0); }
+    /* :active → When button is being clicked/pressed */
+
+    /* Success message (hidden by default) */
+    .success-msg {
+      display: none;
+      /* display: none → Hidden. JavaScript will change this to "block" to show it */
+      background: #dcfce7;
+      /* Light green background */
+      border: 1.5px solid #86efac;
+      border-radius: 10px;
+      padding: 16px 20px;
+      color: #166534;
+      font-weight: 600;
+      font-size: 0.9rem;
+      text-align: center;
+      margin-top: 16px;
+      animation: fadeInUp 0.4s ease;
+    }
+
+    /* ── OFFICE HOURS BADGE ───────────────────────────────── */
+    .hours-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .hours-item {
+      background: #f0f4fb;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.8rem;
+    }
+
+    .hours-item strong {
+      display: block;
+      color: var(--navy);
+    }
+
+    .hours-item span { color: #555; }
+
+    /* ── ANIMATIONS (Keyframes) ───────────────────────────── */
+    @keyframes fadeInUp {
+      /*
+        @keyframes = defines a named animation sequence
+        Name: fadeInUp
+        from = start state, to = end state
+        Used on: success message
+      */
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeInLeft {
+      /* Cards on left slide in from the left */
+      from { opacity: 0; transform: translateX(-20px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes fadeInRight {
+      /* Form on right slides in from the right */
+      from { opacity: 0; transform: translateX(20px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    /* ── RESPONSIVE: Stack on mobile ──────────────────────── */
+    @media (max-width: 700px) {
+      /*
+        @media (max-width: 700px) → Apply only when screen ≤ 700px (phones/tablets)
+        This collapses the 2-column layout to 1 column
+      */
+      .contact-wrapper {
+        grid-template-columns: 1fr;
+        /* 1fr = single column, full width */
+      }
+      .form-row { grid-template-columns: 1fr; }
+      .page-hero h1 { font-size: 1.8rem; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ═════════════════════════════════════════════
+       NAVBAR — same structure across all pages
+       The class="navbar" styles it via style.css
+  ═════════════════════════════════════════════ -->
+  <div class="navbar">
+    <h2>🏛️ Indore Smart City</h2>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="report.html">Report</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="contact.html" class="active">Contact</a>
+      <!-- class="active" → This page is highlighted in nav -->
+    </div>
+  </div>
+
+  <!-- ═════════════════════════════════════════════
+       TRICOLOR BAR — Indian flag colors strip
+  ═════════════════════════════════════════════ -->
+  <div class="tricolor-bar"></div>
+
+  <!-- ═════════════════════════════════════════════
+       HERO SECTION
+  ═════════════════════════════════════════════ -->
+  <section class="page-hero">
+    <h1><i class="fas fa-phone-alt"></i> Contact Us</h1>
+    <p>We're here to serve the citizens of Indore</p>
+  </section>
+
+  <!-- ═════════════════════════════════════════════
+       MAIN CONTENT — 2-column grid layout
+       Left: contact info cards
+       Right: message form
+  ═════════════════════════════════════════════ -->
+  <div class="contact-wrapper">
+
+    <!-- ─── LEFT COLUMN: Contact Info ────────── -->
+    <div class="contact-info">
+
+      <!-- Municipal Office Card -->
+      <div class="contact-card">
+        <h3>
+          <i class="fas fa-building"></i>
+          Municipal Office
+        </h3>
+
+        <!-- Each .contact-item is one line of info -->
+        <div class="contact-item">
+          <i class="fas fa-map-marker-alt"></i>
+          <span>Indore Municipal Corporation, M.G. Road, Indore — 452001, M.P.</span>
+        </div>
+
+        <div class="contact-item">
+          <i class="fas fa-envelope"></i>
+          <span>support@indoresmartcity.in</span>
+        </div>
+
+        <div class="contact-item">
+          <i class="fas fa-phone"></i>
+          <span>+91-731-2700700 (Helpline)</span>
+        </div>
+
+        <div class="contact-item">
+          <i class="fas fa-phone-volume"></i>
+          <span>1800-233-1516 (Toll Free)</span>
+        </div>
+      </div>
+
+      <!-- Office Hours Card -->
+      <div class="contact-card">
+        <h3>
+          <i class="fas fa-clock"></i>
+          Office Hours
+        </h3>
+
+        <!-- 2x2 grid of day/time blocks -->
+        <div class="hours-grid">
+          <div class="hours-item">
+            <strong>Monday – Friday</strong>
+            <span>10:00 AM – 6:00 PM</span>
+          </div>
+          <div class="hours-item">
+            <strong>Saturday</strong>
+            <span>10:00 AM – 2:00 PM</span>
+          </div>
+          <div class="hours-item">
+            <strong>Sunday</strong>
+            <span>Closed</span>
+          </div>
+          <div class="hours-item">
+            <strong>Emergency</strong>
+            <span>24 × 7 Helpline</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Social Media Card -->
+      <div class="contact-card">
+        <h3>
+          <i class="fas fa-share-alt"></i>
+          Social Media
+        </h3>
+
+        <p style="font-size:0.85rem; color:#555; margin-bottom:12px;">
+          Follow us for updates and announcements
+        </p>
+
+        <!-- Social icon buttons — href="#" is placeholder, replace with real URLs -->
+        <div class="social-links">
+          <a href="#" class="social-btn" title="Facebook">
+            <i class="fab fa-facebook-f"></i>
+            <!-- fab = Font Awesome Brands (company logos) -->
+          </a>
+          <a href="#" class="social-btn" title="Twitter/X">
+            <i class="fab fa-x-twitter"></i>
+          </a>
+          <a href="#" class="social-btn" title="Instagram">
+            <i class="fab fa-instagram"></i>
+          </a>
+          <a href="#" class="social-btn" title="YouTube">
+            <i class="fab fa-youtube"></i>
+          </a>
+        </div>
+      </div>
+
+      <!-- Google Maps Embed Card -->
+      <div class="map-card">
+        <!-- 
+          <iframe> → Embeds another webpage inside ours
+          Here we embed Google Maps for the IMC office location
+          src= → The URL of what to embed
+          allowfullscreen → Allows the map to go fullscreen
+          loading="lazy" → Don't load map until user scrolls to it (performance)
+        -->
+        <iframe
+          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3679.703!2d75.8577!3d22.7196!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3962fcad1b410ddb%3A0x96ec4da356240f4!2sIndore%20Municipal%20Corporation!5e0!3m2!1sen!2sin!4v1"
+          allowfullscreen=""
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          title="Indore Municipal Corporation Location">
+        </iframe>
+      </div>
+
+    </div>
+    <!-- End left column -->
+
+
+    <!-- ─── RIGHT COLUMN: Contact Form ───────── -->
+    <div class="form-card">
+      <h2><i class="fas fa-paper-plane"></i> Send Us a Message</h2>
+      <p>Fill the form below and our team will respond within 24 hours</p>
+
+      <!-- 
+        The form itself — note: we do NOT use <form> tag here
+        because we handle submission with JavaScript onClick
+        Using onClick instead of form submit gives us more control
+      -->
+
+      <!-- Name + Email row (2 columns side by side) -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="contactName">Your Name *</label>
+          <!-- 
+            for="contactName" → Links this label to the input with id="contactName"
+            Clicking the label focuses the input — accessibility feature
+            * = required field (visual hint to user)
+          -->
+          <input type="text" id="contactName" placeholder="e.g. Ramesh Sharma">
+          <!--
+            type="text" → Single-line text input
+            id="contactName" → Unique identifier, used by JS to get value
+            placeholder → Gray hint text shown when field is empty
+          -->
+        </div>
+
+        <div class="form-group">
+          <label for="contactPhone">Phone Number</label>
+          <input type="tel" id="contactPhone" placeholder="+91 98765 XXXXX">
+          <!-- type="tel" → Optimized for phone numbers. Mobile shows numeric keyboard -->
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="contactEmail">Email Address *</label>
+        <input type="email" id="contactEmail" placeholder="your@email.com">
+        <!-- type="email" → Browser validates email format automatically -->
+      </div>
+
+      <div class="form-group">
+        <label for="contactSubject">Subject *</label>
+        <select id="contactSubject">
+          <!--
+            <select> → Dropdown menu
+            <option> → Each choice in the dropdown
+            value="" → What gets sent to JavaScript when this option is selected
+          -->
+          <option value="">— Select a subject —</option>
+          <option value="Complaint">Civic Complaint</option>
+          <option value="Feedback">Feedback / Suggestion</option>
+          <option value="Query">General Query</option>
+          <option value="Emergency">Emergency</option>
+          <option value="RTI">RTI Request</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="contactMsg">Your Message *</label>
+        <textarea id="contactMsg" placeholder="Describe your issue, complaint, or query in detail..."></textarea>
+        <!--
+          <textarea> → Multi-line text input
+          Unlike <input>, it has an opening and closing tag
+          The placeholder disappears when user starts typing
+        -->
+      </div>
+
+      <!-- Submit button -->
+      <button class="submit-btn" onclick="submitContact()">
+        <!-- onclick="submitContact()" → When clicked, run the JS function below -->
+        <i class="fas fa-paper-plane"></i>
+        Send Message
+      </button>
+
+      <!-- 
+        Success message — hidden by default (display: none in CSS)
+        JavaScript will show this after successful submission
+      -->
+      <div class="success-msg" id="successMsg">
+        <i class="fas fa-check-circle"></i>
+        Thank you! Your message has been received. We'll respond within 24 hours.
+      </div>
+
+    </div>
+    <!-- End right column / form -->
+
+  </div>
+  <!-- End contact-wrapper -->
+
+  <!-- ═════════════════════════════════════════════
+       FOOTER
+  ═════════════════════════════════════════════ -->
+  <footer>
+    © 2026 Indore Smart City | Government Initiative
+  </footer>
+
+  <!-- Script file — loaded at BOTTOM so all HTML exists first -->
+  <script src="js/script.js"></script>
+
+  <script>
+    /*
+    ════════════════════════════════════════════════════════════
+    CONTACT PAGE JAVASCRIPT
+    
+    This handles the form submission on the contact page.
+    All JavaScript logic for THIS page only is here.
+    ════════════════════════════════════════════════════════════
+    */
+
+    /*
+    submitContact() — Called when user clicks "Send Message"
+    
+    What it does:
+    1. Reads values from each form field
+    2. Validates that required fields are filled
+    3. If valid: saves to localStorage + shows success message
+    4. If invalid: alerts user what's missing
+    */
+    function submitContact() {
+
+      // ── Step 1: Read field values ──────────────────────────
+      /*
+        document.getElementById('id') → Finds the element with that id
+        .value → Gets the text the user typed into that field
+        .trim() → Removes leading/trailing spaces
+        (Prevents empty spaces counting as "filled")
+      */
+      const name    = document.getElementById('contactName').value.trim();
+      const email   = document.getElementById('contactEmail').value.trim();
+      const subject = document.getElementById('contactSubject').value;
+      const message = document.getElementById('contactMsg').value.trim();
+      const phone   = document.getElementById('contactPhone').value.trim();
+
+      // ── Step 2: Validate required fields ──────────────────
+      if (!name || !email || !subject || !message) {
+        /*
+          !name → "not name" → true when name is empty string ""
+          || → OR operator: true if ANY of these is empty
+          
+          So: if name is empty OR email is empty OR subject is empty OR message is empty
+        */
+        alert('⚠️ Please fill in all required fields (Name, Email, Subject, Message).');
+        /*
+          alert() → Browser built-in popup dialog with an OK button
+          Simple way to warn users
+        */
+        return;
+        /* return → Stop the function here. Don't do anything else. */
+      }
+
+      // ── Step 3: Basic email format check ──────────────────
+      if (!email.includes('@') || !email.includes('.')) {
+        /*
+          .includes('@') → Returns true if string contains '@'
+          !email.includes('@') → True if it DOESN'T contain '@'
+          Valid emails must have both '@' and '.'
+        */
+        alert('⚠️ Please enter a valid email address.');
+        return;
+      }
+
+      // ── Step 4: Create the message object ─────────────────
+      const contactEntry = {
+        /*
+          An object = a collection of key: value pairs
+          Like a "record" or a "row in a table"
+        */
+        name:      name,
+        email:     email,
+        phone:     phone,
+        subject:   subject,
+        message:   message,
+        timestamp: new Date().toLocaleString('en-IN')
+        /*
+          new Date() → Creates a Date object with current date/time
+          .toLocaleString('en-IN') → Formats it as Indian date/time string
+          e.g. "25/02/2026, 3:45:00 pm"
+        */
+      };
+
+      // ── Step 5: Save to localStorage ──────────────────────
+      const existing = JSON.parse(localStorage.getItem('contactMessages') || '[]');
+      /*
+        localStorage.getItem('contactMessages') → Get stored string (or null if not set)
+        || '[]' → Use empty array string as fallback
+        JSON.parse() → Convert JSON string → JavaScript array
+      */
+
+      existing.push(contactEntry);
+      /* .push() → Adds the new entry to the END of the array */
+
+      localStorage.setItem('contactMessages', JSON.stringify(existing));
+      /*
+        JSON.stringify() → Convert JavaScript object → JSON string (for storage)
+        setItem('key', value) → Save it
+      */
+
+      // ── Step 6: Show success message ──────────────────────
+      document.getElementById('successMsg').style.display = 'block';
+      /*
+        .style.display = 'block' → Overrides the "display: none" in CSS
+        Makes the success message VISIBLE
+      */
+
+      // ── Step 7: Clear all form fields ──────────────────────
+      document.getElementById('contactName').value    = '';
+      document.getElementById('contactEmail').value   = '';
+      document.getElementById('contactPhone').value   = '';
+      document.getElementById('contactSubject').value = '';
+      document.getElementById('contactMsg').value     = '';
+      /* Setting .value = '' → Clears the text in each input */
+
+      // ── Step 8: Auto-hide success message after 5 seconds ─
+      setTimeout(function() {
+        document.getElementById('successMsg').style.display = 'none';
+      }, 5000);
+      /*
+        setTimeout(function, milliseconds)
+        Runs the function ONCE after the given delay
+        5000ms = 5 seconds
+        After 5 seconds, hides the success message
+      */
+    }
+  </script>
+
+</body>
+</html>

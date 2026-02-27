@@ -1,0 +1,781 @@
+/* =====================================================
+   INDORE SMART CITY — MASTER STYLESHEET
+   
+   HOW TO READ THIS FILE:
+   CSS is split into logical sections using comments.
+   Each section controls a specific part of the website.
+   
+   TABLE OF CONTENTS:
+   1. RESET & BASE         → Remove browser defaults, set fonts
+   2. CSS VARIABLES        → Color palette defined once, used everywhere
+   3. NAVBAR               → Top navigation bar
+   4. HERO / SLIDESHOW     → Big image slider on homepage
+   5. SMART STRIP          → Tricolor line below hero
+   6. CARDS SECTION        → Feature cards on homepage
+   7. FORM (REPORT PAGE)   → Issue submission form
+   8. DASHBOARD            → Stats cards + issue list
+   9. CONTACT PAGE         → Contact info card
+   10. FOOTER              → Bottom bar
+   11. ANIMATIONS          → Fade-in, hover effects
+   12. RESPONSIVE          → Mobile-friendly rules
+   ===================================================== */
+
+
+/* ─────────────────────────────────────────
+   1. RESET & BASE
+   Every browser adds its own default margins,
+   padding, and fonts. We remove all of that here
+   so our design looks consistent everywhere.
+   ───────────────────────────────────────── */
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box; /* Makes width calculations predictable */
+}
+
+/* Import Google Fonts — Baloo 2 for headings (Indian feel),
+   Hind for body text (designed for Indian scripts too) */
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;800&family=Hind:wght@300;400;500;600&display=swap');
+
+body {
+  font-family: 'Hind', sans-serif;
+  background: #f0f4fa;
+  color: #1a2340;
+  padding-top: 70px; /* Offset for the fixed navbar */
+}
+
+
+/* ─────────────────────────────────────────
+   2. CSS VARIABLES (Design Tokens)
+   Instead of writing the same color in 50 places,
+   we define it once here. Change it here → changes everywhere.
+   ───────────────────────────────────────── */
+:root {
+  --navy:    #0b1d3a;    /* Deep navy — primary brand color */
+  --saffron: #FF6B00;    /* Indian saffron — accent/action color */
+  --green:   #138808;    /* Indian green — success/resolved */
+  --white:   #FFFFFF;
+  --sky:     #00c6ff;    /* Light blue for hover states */
+  --bg-light:#f0f4fa;
+  --card-bg: #ffffff;
+  --shadow:  0 8px 30px rgba(0,0,0,0.10);
+  --radius:  14px;
+  --transition: all 0.3s ease;
+}
+
+
+/* ─────────────────────────────────────────
+   3. NAVBAR
+   position:fixed means it stays at the top
+   even when you scroll down.
+   z-index:1000 puts it above all other elements.
+   ───────────────────────────────────────── */
+.navbar {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%;
+  height: 70px;
+  background: var(--navy);
+  display: flex;
+  justify-content: space-between; /* Logo on left, links on right */
+  align-items: center;
+  padding: 0 40px;
+  z-index: 1000;
+  box-shadow: 0 2px 20px rgba(0,0,0,0.3);
+}
+
+/* The "Indore Smart City" logo text in navbar */
+.navbar h2 {
+  font-family: 'Baloo 2', sans-serif;
+  font-size: 20px;
+  color: white;
+  letter-spacing: 1px;
+}
+
+/* The orange dot used as a logo accent */
+.navbar h2 span {
+  color: var(--saffron);
+}
+
+/* Navigation links: Home, Report, Dashboard, Contact */
+.nav-links a {
+  color: rgba(255,255,255,0.8);
+  text-decoration: none;
+  margin-left: 28px;
+  font-weight: 500;
+  font-size: 14px;
+  letter-spacing: 0.5px;
+  transition: var(--transition);
+  position: relative;
+  padding-bottom: 3px;
+}
+
+/* Underline animation on hover — the line grows from left */
+.nav-links a::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0;
+  width: 0;
+  height: 2px;
+  background: var(--saffron);
+  transition: width 0.3s ease;
+}
+
+.nav-links a:hover {
+  color: white;
+}
+
+.nav-links a:hover::after,
+.nav-links a.active::after {
+  width: 100%;
+}
+
+.nav-links a.active {
+  color: white;
+  font-weight: 600;
+}
+
+
+/* ─────────────────────────────────────────
+   4. HERO / IMAGE SLIDESHOW
+   The big banner on the homepage with rotating images.
+   Each .slide is absolutely positioned and stacked
+   on top of each other. Only the one with class "active"
+   is visible (opacity:1). The others are invisible (opacity:0).
+   JavaScript switches the "active" class every 3.5 seconds.
+   ───────────────────────────────────────── */
+.hero {
+  position: relative;
+  height: 80vh; /* 80% of the screen height */
+  overflow: hidden;
+}
+
+.slide {
+  position: absolute;
+  inset: 0; /* shorthand for top:0 right:0 bottom:0 left:0 */
+  background-size: cover;
+  background-position: center;
+  opacity: 0;
+  transition: opacity 1.2s ease-in-out; /* Smooth fade between slides */
+  transform: scale(1.05); /* Slightly zoomed — creates Ken Burns effect */
+  transition: opacity 1.2s ease, transform 6s ease;
+}
+
+.slide.active {
+  opacity: 1;
+  transform: scale(1); /* Zooms back to normal — the Ken Burns motion */
+}
+
+/* Dark gradient overlay on hero so white text is readable */
+.hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(0,0,0,0.2) 0%,
+    rgba(0,0,0,0.55) 100%
+  );
+  z-index: 1;
+}
+
+/* The text box sitting on top of the slideshow */
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2; /* above the dark overlay */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  text-align: center;
+  padding: 20px;
+}
+
+.overlay-content h1 {
+  font-family: 'Baloo 2', sans-serif;
+  font-size: clamp(32px, 6vw, 64px); /* Fluid sizing — adjusts to screen */
+  font-weight: 800;
+  color: white;
+  line-height: 1.1;
+  text-shadow: 0 3px 20px rgba(0,0,0,0.5);
+  letter-spacing: -1px;
+}
+
+.overlay-content p {
+  margin-top: 16px;
+  font-size: clamp(14px, 2vw, 20px);
+  color: rgba(255,255,255,0.9);
+  letter-spacing: 1px;
+}
+
+/* Slide indicator dots at the bottom of the hero */
+.slide-dots {
+  position: absolute;
+  bottom: 25px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  display: flex;
+  gap: 8px;
+}
+
+.dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.4);
+  transition: var(--transition);
+  cursor: pointer;
+}
+
+.dot.active {
+  background: var(--saffron);
+  width: 24px;
+  border-radius: 4px;
+}
+
+/* CTA button on hero */
+.hero-btn {
+  display: inline-block;
+  margin-top: 28px;
+  padding: 14px 36px;
+  background: var(--saffron);
+  color: white;
+  text-decoration: none;
+  border-radius: 50px;
+  font-weight: 600;
+  font-size: 16px;
+  letter-spacing: 0.5px;
+  transition: var(--transition);
+  box-shadow: 0 6px 20px rgba(255,107,0,0.4);
+}
+
+.hero-btn:hover {
+  background: #ff8c2e;
+  transform: translateY(-3px);
+  box-shadow: 0 10px 30px rgba(255,107,0,0.5);
+}
+
+
+/* ─────────────────────────────────────────
+   5. SMART STRIP
+   The tricolor line (saffron–white–green) representing
+   the Indian flag, used as a decorative divider.
+   ───────────────────────────────────────── */
+.smart-strip {
+  height: 5px;
+  background: linear-gradient(to right, #FF9933 33.3%, #ffffff 33.3% 66.6%, #138808 66.6%);
+}
+
+
+/* ─────────────────────────────────────────
+   6. CARDS SECTION (Homepage Features)
+   Three cards showing: Report Issues, Track Progress, Smart Infrastructure
+   display:flex puts them side by side.
+   ───────────────────────────────────────── */
+.section {
+  padding: 80px 50px;
+  background: white;
+}
+
+.section-title {
+  text-align: center;
+  font-family: 'Baloo 2', sans-serif;
+  font-size: 32px;
+  font-weight: 800;
+  color: var(--navy);
+  margin-bottom: 50px;
+}
+
+.section-title span {
+  color: var(--saffron);
+}
+
+.cards {
+  display: flex;
+  gap: 30px;
+  justify-content: center;
+  flex-wrap: wrap; /* Wrap to next line on small screens */
+}
+
+.card {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  width: 300px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  transition: var(--transition);
+  border: 1px solid rgba(0,0,0,0.06);
+}
+
+.card:hover {
+  transform: translateY(-8px); /* Lifts the card on hover */
+  box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+}
+
+.card img {
+  width: 100%;
+  height: 180px;
+  object-fit: cover; /* Crop image to fit, no distortion */
+  display: block;
+}
+
+.card-body {
+  padding: 24px;
+}
+
+.card h3 {
+  font-family: 'Baloo 2', sans-serif;
+  font-size: 20px;
+  color: var(--navy);
+  margin-bottom: 8px;
+}
+
+.card p {
+  color: #666;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.card-link {
+  display: inline-block;
+  margin-top: 16px;
+  color: var(--saffron);
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: none;
+  transition: var(--transition);
+}
+
+.card-link:hover { gap: 8px; }
+
+
+/* ─────────────────────────────────────────
+   7. REPORT FORM PAGE
+   The form where citizens submit complaints.
+   
+   The "page-hero" is the colored banner at the top.
+   The form-container is the white box with all inputs.
+   ───────────────────────────────────────── */
+.page-hero {
+  background: linear-gradient(135deg, var(--navy) 0%, #1a3a6e 100%);
+  color: white;
+  text-align: center;
+  padding: 60px 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+.page-hero::before {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0;
+  width: 100%;
+  height: 5px;
+  background: linear-gradient(to right, #FF9933 33.3%, #ffffff 33.3% 66.6%, #138808 66.6%);
+}
+
+.page-hero h1 {
+  font-family: 'Baloo 2', sans-serif;
+  font-size: 42px;
+  font-weight: 800;
+}
+
+.page-hero p {
+  margin-top: 10px;
+  opacity: 0.8;
+  font-size: 16px;
+}
+
+/* The white form card */
+.form-container {
+  width: 520px;
+  margin: 50px auto;
+  padding: 40px;
+  background: white;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column; /* Stack inputs vertically */
+  gap: 18px;
+}
+
+/* Label above each input */
+.form-group label {
+  display: block;
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--navy);
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* All text inputs, dropdowns, textareas share these styles */
+.form-group input,
+.form-group textarea,
+.form-group select {
+  width: 100%;
+  padding: 12px 16px;
+  border: 2px solid #e0e7ef;
+  border-radius: 8px;
+  font-size: 15px;
+  font-family: 'Hind', sans-serif;
+  color: var(--navy);
+  background: #f9fbfe;
+  transition: border-color 0.2s;
+  outline: none;
+}
+
+/* Blue border when the user clicks into a field */
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+  border-color: var(--saffron);
+  background: white;
+}
+
+.form-group textarea {
+  min-height: 120px;
+  resize: vertical; /* User can drag to make it taller */
+}
+
+/* The submit button */
+.btn-primary {
+  padding: 14px;
+  background: var(--saffron);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  transition: var(--transition);
+  font-family: 'Hind', sans-serif;
+}
+
+.btn-primary:hover {
+  background: #e85e00;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(255,107,0,0.4);
+}
+
+/* Success message that appears after form submission */
+.success-toast {
+  display: none;
+  background: #e8f5e9;
+  border-left: 4px solid var(--green);
+  padding: 14px 20px;
+  border-radius: 8px;
+  color: #2d6a32;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.success-toast.show {
+  display: block;
+  animation: slideDown 0.4s ease;
+}
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+
+/* ─────────────────────────────────────────
+   8. DASHBOARD PAGE
+   Shows statistics and all submitted issues.
+   
+   Stats cards = the 4 big number boxes at top
+   Issue cards = individual complaint cards below
+   ───────────────────────────────────────── */
+.dashboard-hero {
+  background: linear-gradient(135deg, var(--navy), #1a3a6e);
+  color: white;
+  text-align: center;
+  padding: 60px 20px 70px;
+  position: relative;
+}
+
+.dashboard-hero h1 {
+  font-family: 'Baloo 2', sans-serif;
+  font-size: 40px;
+  font-weight: 800;
+}
+
+.dashboard-hero::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0;
+  width: 100%;
+  height: 5px;
+  background: linear-gradient(to right, #FF9933 33.3%, #ffffff 33.3% 66.6%, #138808 66.6%);
+}
+
+/* The 4 stat boxes: Total, Open, In Progress, Resolved */
+.stats-container {
+  display: flex;
+  gap: 20px;
+  width: 85%;
+  margin: 40px auto;
+  flex-wrap: wrap;
+}
+
+.stat-card {
+  flex: 1;
+  min-width: 180px;
+  background: white;
+  border-radius: var(--radius);
+  padding: 28px 20px;
+  text-align: center;
+  box-shadow: var(--shadow);
+  border-top: 4px solid var(--navy);
+  transition: var(--transition);
+}
+
+.stat-card:hover {
+  transform: translateY(-5px);
+}
+
+/* Each stat card gets a different color top border */
+.stat-card:nth-child(1) { border-top-color: var(--navy);    }
+.stat-card:nth-child(2) { border-top-color: var(--saffron); }
+.stat-card:nth-child(3) { border-top-color: #f0b429;        }
+.stat-card:nth-child(4) { border-top-color: var(--green);   }
+
+.stat-card h3 {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #888;
+  margin-bottom: 10px;
+}
+
+/* The big number */
+.stat-card p {
+  font-family: 'Baloo 2', sans-serif;
+  font-size: 40px;
+  font-weight: 800;
+  color: var(--navy);
+}
+
+/* Filter buttons: All / Open / In Progress / Resolved */
+.filter-bar {
+  width: 85%;
+  margin: 0 auto 20px;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.filter-btn {
+  padding: 8px 20px;
+  border-radius: 50px;
+  border: 2px solid #ddd;
+  background: white;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: 'Hind', sans-serif;
+  color: #666;
+  transition: var(--transition);
+}
+
+.filter-btn.active,
+.filter-btn:hover {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: white;
+}
+
+/* Grid of issue cards */
+.issues-container {
+  width: 85%;
+  margin: 0 auto 60px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); /* Auto-sizing grid */
+  gap: 20px;
+}
+
+/* Individual issue card */
+.issue-card {
+  background: white;
+  padding: 22px;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.07);
+  border-left: 4px solid var(--saffron);
+  transition: var(--transition);
+  animation: fadeInUp 0.4s ease both;
+}
+
+.issue-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+}
+
+.issue-card h3 {
+  font-family: 'Baloo 2', sans-serif;
+  font-size: 17px;
+  color: var(--navy);
+  margin-bottom: 8px;
+}
+
+.issue-card p {
+  color: #666;
+  font-size: 13px;
+  line-height: 1.5;
+  margin-bottom: 6px;
+}
+
+/* Status badge — colored pill label */
+.status-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 50px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-top: 8px;
+}
+
+.status-open       { background: #fff3e0; color: #e65100; }
+.status-progress   { background: #e3f2fd; color: #0d47a1; }
+.status-resolved   { background: #e8f5e9; color: #1b5e20; }
+
+/* Category tag */
+.category-tag {
+  display: inline-block;
+  padding: 3px 10px;
+  background: #f0f4ff;
+  color: var(--navy);
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  margin-right: 6px;
+  margin-bottom: 8px;
+}
+
+/* Empty state when no issues exist */
+.empty-state {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 60px 20px;
+  color: #aaa;
+}
+
+.empty-state .empty-icon {
+  font-size: 64px;
+  margin-bottom: 16px;
+}
+
+.empty-state h3 {
+  font-size: 20px;
+  margin-bottom: 8px;
+}
+
+
+/* ─────────────────────────────────────────
+   9. CONTACT PAGE
+   ───────────────────────────────────────── */
+.contact-grid {
+  width: 85%;
+  margin: 50px auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 24px;
+}
+
+.contact-card {
+  background: white;
+  border-radius: var(--radius);
+  padding: 32px;
+  box-shadow: var(--shadow);
+  transition: var(--transition);
+  text-align: center;
+}
+
+.contact-card:hover {
+  transform: translateY(-6px);
+}
+
+.contact-icon {
+  font-size: 40px;
+  margin-bottom: 16px;
+}
+
+.contact-card h3 {
+  font-family: 'Baloo 2', sans-serif;
+  font-size: 20px;
+  color: var(--navy);
+  margin-bottom: 12px;
+}
+
+.contact-card p {
+  color: #666;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.contact-card a {
+  color: var(--saffron);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+
+/* ─────────────────────────────────────────
+   10. FOOTER
+   ───────────────────────────────────────── */
+footer {
+  background: var(--navy);
+  color: rgba(255,255,255,0.7);
+  text-align: center;
+  padding: 24px 20px;
+  font-size: 13px;
+}
+
+footer strong {
+  color: white;
+}
+
+
+/* ─────────────────────────────────────────
+   11. ANIMATIONS
+   @keyframes define animation sequences.
+   fadeInUp = element slides up from below while fading in.
+   ───────────────────────────────────────── */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.animate-in {
+  animation: fadeInUp 0.6s ease both;
+}
+
+
+/* ─────────────────────────────────────────
+   12. RESPONSIVE (Mobile Friendly)
+   @media queries apply styles ONLY when
+   the screen is smaller than the given width.
+   ───────────────────────────────────────── */
+@media (max-width: 768px) {
+  .navbar { padding: 0 20px; }
+  .navbar h2 { font-size: 16px; }
+  .nav-links a { margin-left: 14px; font-size: 13px; }
+  
+  .section { padding: 50px 20px; }
+  .cards { flex-direction: column; align-items: center; }
+  .card { width: 100%; max-width: 380px; }
+  
+  .form-container { width: 95%; padding: 24px; }
+  
+  .stats-container, .filter-bar, .issues-container,
+  .contact-grid { width: 95%; }
+  
+  .stats-container { gap: 12px; }
+  .stat-card { min-width: 130px; }
+}

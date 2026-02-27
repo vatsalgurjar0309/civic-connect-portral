@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Report Issue | Indore Smart City</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;800&family=Hind:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+<!-- ═══════════════════════════════════════
+     NAVBAR — same on every page
+     ══════════════════════════════════════ -->
+<nav class="navbar">
+  <h2>Indore <span>Smart</span> City</h2>
+  <div class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="report.html">Report Issue</a>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="contact.html">Contact</a>
+  </div>
+</nav>
+
+
+<!-- ═══════════════════════════════════════
+     PAGE HERO — Colored header banner
+     Gives each page its own identity.
+     ══════════════════════════════════════ -->
+<div class="page-hero">
+  <h1>Report a Civic Issue</h1>
+  <p>Your complaint goes directly to Indore Municipal Corporation</p>
+</div>
+
+
+<!-- ═══════════════════════════════════════
+     COMPLAINT FORM
+     
+     Each input is wrapped in a .form-group div
+     which contains a <label> (description) and
+     an <input> or <select> (the actual field).
+     
+     id="" on each input must match what JavaScript
+     reads with document.getElementById().
+     ══════════════════════════════════════ -->
+<div class="form-container">
+
+  <!-- Success message — hidden by default, shown after submit -->
+  <div id="successToast" class="success-toast">
+    ✅ Issue submitted successfully! You can track it on the Dashboard.
+  </div>
+
+  <!-- Issue Title -->
+  <div class="form-group">
+    <label for="title">Issue Title *</label>
+    <input type="text" id="title" placeholder="e.g., Broken streetlight on MG Road">
+  </div>
+
+  <!-- Detailed Description -->
+  <div class="form-group">
+    <label for="description">Description *</label>
+    <textarea id="description" placeholder="Describe the issue in detail — location, severity, how long it has been there..."></textarea>
+  </div>
+
+  <!-- Category Dropdown
+       <select> creates a dropdown menu.
+       Each <option> is one choice in the menu.
+       The value="" is what gets saved; the text inside is what users see. -->
+  <div class="form-group">
+    <label for="category">Category</label>
+    <select id="category">
+      <option value="Road Maintenance">🛣️ Road Maintenance</option>
+      <option value="Electricity">💡 Electricity / Streetlights</option>
+      <option value="Sanitation">🗑️ Sanitation / Garbage</option>
+      <option value="Water Supply">💧 Water Supply</option>
+      <option value="Drainage">🌊 Drainage / Sewage</option>
+      <option value="Parks & Gardens">🌳 Parks & Gardens</option>
+      <option value="Traffic & Signals">🚦 Traffic & Signals</option>
+      <option value="Other">📌 Other</option>
+    </select>
+  </div>
+
+  <!-- Ward / Area — helps corporation route the complaint correctly -->
+  <div class="form-group">
+    <label for="ward">Ward / Area</label>
+    <select id="ward">
+      <option value="Not specified">Select Ward (optional)</option>
+      <option value="Rajwada Area">Rajwada Area</option>
+      <option value="56 Dukan">56 Dukan</option>
+      <option value="Vijay Nagar">Vijay Nagar</option>
+      <option value="Palasia">Palasia</option>
+      <option value="Sapna Sangeeta">Sapna Sangeeta</option>
+      <option value="Scheme 54">Scheme 54</option>
+      <option value="Scheme 78">Scheme 78</option>
+      <option value="Bhawarkuan">Bhawarkuan</option>
+      <option value="Khajrana">Khajrana</option>
+      <option value="Lasudia">Lasudia</option>
+      <option value="Other">Other Area</option>
+    </select>
+  </div>
+
+  <!-- Submit button — onclick calls addIssue() from script.js -->
+  <button class="btn-primary" onclick="addIssue()">Submit Complaint</button>
+
+  <p style="text-align:center; font-size:13px; color:#999; margin-top:-8px;">
+    After submitting, track your issue on the <a href="dashboard.html" style="color:#FF6B00;">Dashboard →</a>
+  </p>
+</div>
+
+
+<footer>
+  © 2026 <strong>Indore Smart City</strong> | Indore Municipal Corporation | Government Initiative
+</footer>
+
+<script src="js/script.js"></script>
+</body>
+</html>

@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard | Indore Smart City</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Chart.js — the charting library we use for pie and bar charts -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+
+  <style>
+    /* ═══════════════════════════════════════════
+       CSS VARIABLES — central color palette
+    ═══════════════════════════════════════════ */
+    :root {
+      --navy:      #0b1d3a;
+      --navy-mid:  #1a3a6b;
+      --saffron:   #ff9933;
+      --green:     #138808;
+      --sky:       #38bdf8;
+      --purple:    #a78bfa;
+      --mint:      #4ade80;
+      --bg:        #eef2f8;
+      --white:     #ffffff;
+      --text:      #1e293b;
+      --muted:     #64748b;
+      --card-bg:   #ffffff;
+      --shadow-sm: 0 2px 10px rgba(11,29,58,0.08);
+      --shadow-md: 0 6px 24px rgba(11,29,58,0.13);
+      --shadow-lg: 0 14px 40px rgba(11,29,58,0.18);
+    }
+
+    /* ═══════════════════════════════════════════
+       RESET
+    ═══════════════════════════════════════════ */
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+    /* ═══════════════════════════════════════════
+       BODY
+    ═══════════════════════════════════════════ */
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      /* Subtle dot grid pattern on background */
+      background-image: radial-gradient(circle, rgba(11,29,58,0.06) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    /* ═══════════════════════════════════════════
+       NAVBAR
+    ═══════════════════════════════════════════ */
+    .navbar {
+      position: fixed;
+      top: 0; left: 0; width: 100%;
+      height: 64px;
+      background: var(--navy);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 36px;
+      z-index: 1000;
+      box-shadow: 0 2px 20px rgba(0,0,0,0.3);
+    }
+
+    .navbar h2 { color: white; font-size: 1.05rem; font-weight: 700; }
+
+    .nav-links a {
+      color: rgba(255,255,255,0.75);
+      text-decoration: none;
+      margin-left: 28px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      transition: color 0.2s;
+      position: relative;
+    }
+
+    .nav-links a.active,
+    .nav-links a:hover { color: white; }
+
+    /* Underline indicator for active page */
+    .nav-links a.active::after {
+      content: "";
+      position: absolute;
+      bottom: -4px; left: 0;
+      width: 100%; height: 2px;
+      background: var(--saffron);
+      border-radius: 2px;
+    }
+
+    /* ═══════════════════════════════════════════
+       TRICOLOR BAR
+    ═══════════════════════════════════════════ */
+    .tricolor-bar {
+      margin-top: 64px;
+      height: 4px;
+      background: linear-gradient(to right, #ff9933 33.3%, #fff 33.3% 66.6%, #138808 66.6%);
+    }
+
+    /* ═══════════════════════════════════════════
+       HERO BANNER
+    ═══════════════════════════════════════════ */
+    .page-hero {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 60%, #1e4d8c 100%);
+      color: white;
+      padding: 36px 36px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Decorative circles in hero */
+    .page-hero::before, .page-hero::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.04);
+    }
+    .page-hero::before { width:320px; height:320px; top:-100px; right:-80px; }
+    .page-hero::after  { width:180px; height:180px; bottom:-60px; left: 60px; }
+
+    .hero-text { position: relative; z-index: 1; }
+    .hero-text h1 { font-size: 1.9rem; font-weight: 800; margin-bottom: 6px; }
+    .hero-text p  { opacity: 0.72; font-size: 0.92rem; }
+
+    /* VIEW TOGGLE — Public / Official buttons */
+    .view-toggle {
+      display: flex;
+      gap: 8px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .toggle-btn {
+      padding: 9px 20px;
+      border-radius: 8px;
+      border: 2px solid rgba(255,255,255,0.3);
+      background: transparent;
+      color: rgba(255,255,255,0.7);
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.25s;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .toggle-btn.active {
+      background: white;
+      color: var(--navy);
+      border-color: white;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.2);
+    }
+
+    .toggle-btn:hover:not(.active) {
+      border-color: rgba(255,255,255,0.6);
+      color: white;
+    }
+
+    /* ═══════════════════════════════════════════
+       MAIN CONTENT WRAPPER
+    ═══════════════════════════════════════════ */
+    .dashboard-body {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 28px 24px 60px;
+    }
+
+    /* ═══════════════════════════════════════════
+       STAT CARDS ROW
+    ═══════════════════════════════════════════ */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .stat-box {
+      background: var(--navy);
+      color: white;
+      border-radius: 16px;
+      padding: 22px 20px 18px;
+      text-align: center;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
+      cursor: default;
+      /* Animation: cards slide up on load */
+      animation: slideUp 0.5s ease both;
+    }
+
+    /* Each card animates with a slight delay — stagger effect */
+    .stat-box:nth-child(1) { animation-delay: 0.05s; border-bottom: 4px solid var(--sky); }
+    .stat-box:nth-child(2) { animation-delay: 0.12s; border-bottom: 4px solid var(--saffron); }
+    .stat-box:nth-child(3) { animation-delay: 0.19s; border-bottom: 4px solid var(--purple); }
+    .stat-box:nth-child(4) { animation-delay: 0.26s; border-bottom: 4px solid var(--mint); }
+
+    /* Faint glow circle inside each card */
+    .stat-box::before {
+      content: "";
+      position: absolute;
+      top: -30px; right: -30px;
+      width: 100px; height: 100px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.05);
+    }
+
+    .stat-box:hover {
+      transform: translateY(-6px);
+      box-shadow: var(--shadow-lg);
+      transition: transform 0.25s, box-shadow 0.25s;
+    }
+
+    .stat-box .s-icon { font-size: 1.5rem; display: block; margin-bottom: 10px; opacity:0.8; }
+    .stat-box .s-num  {
+      font-size: 2.6rem;
+      font-weight: 800;
+      line-height: 1;
+      display: block;
+      margin-bottom: 6px;
+      /* Count-up animation handled by JS */
+    }
+    .stat-box .s-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 1.3px;
+      opacity: 0.65;
+      display: block;
+    }
+
+    /* ═══════════════════════════════════════════
+       CHARTS ROW — Pie + Bar side by side
+    ═══════════════════════════════════════════ */
+    .charts-row {
+      display: grid;
+      grid-template-columns: 1fr 1.7fr;
+      gap: 18px;
+      margin-bottom: 28px;
+      animation: slideUp 0.5s 0.3s ease both;
+    }
+
+    /* Shared card style for chart panels */
+    .chart-card {
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid rgba(11,29,58,0.06);
+    }
+
+    .chart-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Colored dot next to chart title */
+    .chart-title .dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* Canvas is the element Chart.js draws onto */
+    .chart-card canvas { display: block; }
+
+    /* Chart legend below the pie chart */
+    .pie-legend {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .legend-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* ═══════════════════════════════════════════
+       RECENT ACTIVITY TIMELINE (Official view)
+    ═══════════════════════════════════════════ */
+    .timeline-card {
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid rgba(11,29,58,0.06);
+      margin-bottom: 28px;
+      animation: slideUp 0.5s 0.35s ease both;
+    }
+
+    .timeline-list { list-style: none; }
+
+    .timeline-item {
+      display: flex;
+      gap: 14px;
+      padding: 12px 0;
+      border-bottom: 1px solid #f1f5f9;
+      align-items: flex-start;
+      animation: fadeIn 0.4s ease both;
+    }
+
+    .timeline-item:last-child { border-bottom: none; }
+
+    /* Colored circle indicator */
+    .t-dot {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .t-dot.open     { background: #fff3e0; color: #b45309; }
+    .t-dot.progress { background: #ede9fe; color: #5b21b6; }
+    .t-dot.resolved { background: #dcfce7; color: #166534; }
+
+    .t-content { flex: 1; }
+    .t-title   { font-size: 0.88rem; font-weight: 600; color: var(--navy); }
+    .t-meta    { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+
+    /* ═══════════════════════════════════════════
+       FILTER BAR
+    ═══════════════════════════════════════════ */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .filter-label { font-size: 0.82rem; font-weight: 600; color: var(--navy); }
+
+    .filter-btn {
+      padding: 7px 16px;
+      border: 2px solid var(--navy);
+      background: transparent;
+      border-radius: 30px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--navy);
+      transition: all 0.2s;
+    }
+
+    .filter-btn.active, .filter-btn:hover {
+      background: var(--navy);
+      color: white;
+    }
+
+    /* ═══════════════════════════════════════════
+       ISSUES GRID
+    ═══════════════════════════════════════════ */
+    .issues-section {
+      animation: slideUp 0.5s 0.4s ease both;
+    }
+
+    .section-heading {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-heading::after {
+      content: ""; flex: 1; height: 2px;
+      background: linear-gradient(to right, var(--navy), transparent);
+    }
+
+    .issues-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .issue-card {
+      background: white;
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      border-left: 5px solid transparent;
+      transition: transform 0.2s, box-shadow 0.2s;
+      animation: slideUp 0.4s ease both;
+    }
+
+    .issue-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .ic-open     { border-left-color: var(--saffron); }
+    .ic-progress { border-left-color: var(--purple); }
+    .ic-resolved { border-left-color: var(--mint); }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .card-title { font-size: 0.93rem; font-weight: 700; color: var(--navy); }
+
+    .badge {
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 0.67rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .badge-open     { background: #fff3e0; color: #b45309; }
+    .badge-progress { background: #ede9fe; color: #5b21b6; }
+    .badge-resolved { background: #dcfce7; color: #166534; }
+
+    .card-desc { font-size: 0.83rem; color: #555; line-height: 1.5; margin-bottom: 12px; }
+
+    .card-footer { display: flex; align-items: center; justify-content: space-between; }
+
+    .tag {
+      background: #eef2ff; color: #3730a3;
+      padding: 3px 10px; border-radius: 6px;
+      font-size: 0.72rem; font-weight: 600;
+    }
+
+    /* Status change dropdown — only visible in Official view */
+    .status-select {
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 4px 8px;
+      border: 1.5px solid #d1d5db;
+      border-radius: 6px;
+      color: var(--navy);
+      cursor: pointer;
+      background: white;
+      display: none; /* hidden by default, shown in official mode */
+      transition: border-color 0.2s;
+    }
+
+    .status-select:focus { outline: none; border-color: var(--navy); }
+
+    /* Show status selects when body has official-mode class */
+    body.official-mode .status-select { display: block; }
+
+    /* Official mode ribbon at top */
+    .official-banner {
+      display: none;
+      background: linear-gradient(90deg, var(--navy) 0%, var(--navy-mid) 100%);
+      color: white;
+      text-align: center;
+      padding: 8px 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    .official-banner i { color: var(--saffron); margin-right: 6px; }
+    body.official-mode .official-banner { display: block; }
+
+    /* ═══════════════════════════════════════════
+       EMPTY STATE
+    ═══════════════════════════════════════════ */
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--muted);
+    }
+
+    .empty-state i    { font-size: 3rem; display: block; margin-bottom: 14px; }
+    .empty-state h3   { font-size: 1.1rem; font-weight: 600; color: #475569; margin-bottom: 6px; }
+    .empty-state p    { font-size: 0.86rem; }
+
+    .empty-state a {
+      display: inline-block; margin-top: 18px;
+      padding: 10px 22px; background: var(--navy);
+      color: white; border-radius: 8px;
+      text-decoration: none; font-weight: 600; font-size: 0.86rem;
+      transition: background 0.2s;
+    }
+
+    .empty-state a:hover { background: var(--navy-mid); }
+
+    /* ═══════════════════════════════════════════
+       FOOTER
+    ═══════════════════════════════════════════ */
+    footer {
+      background: var(--navy);
+      color: rgba(255,255,255,0.65);
+      text-align: center;
+      padding: 18px;
+      font-size: 0.82rem;
+    }
+
+    /* ═══════════════════════════════════════════
+       ANIMATIONS
+    ═══════════════════════════════════════════ */
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(22px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    /* Number count-up effect (handled via JS interval) */
+    .s-num { transition: all 0.3s ease; }
+
+    /* ═══════════════════════════════════════════
+       RESPONSIVE
+    ═══════════════════════════════════════════ */
+    @media (max-width: 768px) {
+      .stats-row          { grid-template-columns: repeat(2, 1fr); }
+      .charts-row         { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 500px) {
+      .stats-row          { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .stat-box .s-num    { font-size: 2rem; }
+      .navbar             { padding: 0 16px; }
+      .nav-links a        { margin-left: 12px; font-size: 0.78rem; }
+      .dashboard-body     { padding: 20px 14px 50px; }
+      .page-hero          { padding: 26px 20px; }
+      .page-hero h1       { font-size: 1.5rem; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ═══════════════════════════════════════════
+       OFFICIAL MODE BANNER — shown when in official view
+  ═══════════════════════════════════════════ -->
+  <div class="official-banner">
+    <i class="fas fa-shield-alt"></i>
+    City Officials View — You can update issue statuses directly from the cards below
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       NAVBAR
+  ═══════════════════════════════════════════ -->
+  <div class="navbar">
+    <h2>🏛️ Indore Smart City</h2>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="report.html">Report</a>
+      <a href="dashboard.html" class="active">Dashboard</a>
+      <a href="contact.html">Contact</a>
+    </div>
+  </div>
+
+  <!-- TRICOLOR -->
+  <div class="tricolor-bar"></div>
+
+  <!-- ═══════════════════════════════════════════
+       HERO with VIEW TOGGLE
+  ═══════════════════════════════════════════ -->
+  <section class="page-hero">
+    <div class="hero-text">
+      <h1><i class="fas fa-chart-bar"></i> Issue Dashboard</h1>
+      <p>Track and manage all reported civic issues across Indore</p>
+    </div>
+
+    <!--
+      VIEW TOGGLE BUTTONS
+      Public view = read-only, citizens see issues
+      Official view = city staff can change statuses
+    -->
+    <div class="view-toggle">
+      <button class="toggle-btn active" id="btnPublic" onclick="setView('public')">
+        <i class="fas fa-users"></i> Public View
+      </button>
+      <button class="toggle-btn" id="btnOfficial" onclick="setView('official')">
+        <i class="fas fa-shield-alt"></i> Official View
+      </button>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       MAIN DASHBOARD CONTENT
+  ═══════════════════════════════════════════ -->
+  <div class="dashboard-body">
+
+    <!-- ── STAT CARDS ────────────────────────── -->
+    <div class="stats-row">
+      <div class="stat-box">
+        <span class="s-icon"><i class="fas fa-list-ul"></i></span>
+        <span class="s-num" id="totalCount">0</span>
+        <span class="s-label">Total Issues</span>
+      </div>
+      <div class="stat-box">
+        <span class="s-icon"><i class="fas fa-exclamation-circle"></i></span>
+        <span class="s-num" id="openCount">0</span>
+        <span class="s-label">Open</span>
+      </div>
+      <div class="stat-box">
+        <span class="s-icon"><i class="fas fa-spinner"></i></span>
+        <span class="s-num" id="progressCount">0</span>
+        <span class="s-label">In Progress</span>
+      </div>
+      <div class="stat-box">
+        <span class="s-icon"><i class="fas fa-check-circle"></i></span>
+        <span class="s-num" id="resolvedCount">0</span>
+        <span class="s-label">Resolved</span>
+      </div>
+    </div>
+
+    <!-- ── CHARTS ROW ─────────────────────────
+         Left: Pie chart — status breakdown
+         Right: Bar chart — issues by category
+    ──────────────────────────────────────── -->
+    <div class="charts-row" id="chartsRow">
+
+      <!-- Pie Chart Card -->
+      <div class="chart-card">
+        <div class="chart-title">
+          <span class="dot" style="background:var(--sky)"></span>
+          Status Breakdown
+        </div>
+        <!--
+          <canvas> is a blank drawing surface.
+          Chart.js draws the pie chart onto this element.
+          id="pieChart" lets JavaScript find it.
+        -->
+        <canvas id="pieChart" height="200"></canvas>
+        <!-- Custom legend below the pie -->
+        <div class="pie-legend">
+          <div class="legend-item">
+            <span class="legend-dot" style="background:#ff9933"></span> Open
+          </div>
+          <div class="legend-item">
+            <span class="legend-dot" style="background:#a78bfa"></span> In Progress
+          </div>
+          <div class="legend-item">
+            <span class="legend-dot" style="background:#4ade80"></span> Resolved
+          </div>
+        </div>
+      </div>
+
+      <!-- Bar Chart Card -->
+      <div class="chart-card">
+        <div class="chart-title">
+          <span class="dot" style="background:var(--saffron)"></span>
+          Issues by Category
+        </div>
+        <canvas id="barChart" height="200"></canvas>
+      </div>
+    </div>
+
+    <!-- ── RECENT ACTIVITY TIMELINE ──────────
+         Only visible in Official view
+         Shows last 5 issues as a timeline
+    ──────────────────────────────────────── -->
+    <div class="timeline-card" id="timelineCard" style="display:none">
+      <div class="chart-title">
+        <span class="dot" style="background:var(--mint)"></span>
+        Recent Activity
+      </div>
+      <ul class="timeline-list" id="timelineList">
+        <!-- Filled by JavaScript -->
+      </ul>
+    </div>
+
+    <!-- ── FILTER + ISSUES GRID ───────────── -->
+    <div class="issues-section">
+      <div class="filter-bar">
+        <span class="filter-label"><i class="fas fa-filter"></i> Filter:</span>
+        <button class="filter-btn active" onclick="filterIssues('all', this)">All</button>
+        <button class="filter-btn" onclick="filterIssues('Open', this)">Open</button>
+        <button class="filter-btn" onclick="filterIssues('In Progress', this)">In Progress</button>
+        <button class="filter-btn" onclick="filterIssues('Resolved', this)">Resolved</button>
+      </div>
+
+      <div class="section-heading">
+        <i class="fas fa-clipboard-list"></i> Reported Issues
+      </div>
+
+      <div id="issuesContainer" class="issues-grid"></div>
+    </div>
+
+  </div><!-- end dashboard-body -->
+
+  <!-- FOOTER -->
+  <footer>
+    © 2026 Indore Smart City | Government Initiative
+  </footer>
+
+
+  <script>
+    /* ════════════════════════════════════════════════════════
+       JAVASCRIPT — All logic for the dashboard
+
+       Sections:
+       1. Data helpers (read/save issues)
+       2. Count-up animation for stat numbers
+       3. Chart.js charts (pie + bar)
+       4. Render issue cards
+       5. Filter buttons
+       6. View toggle (public / official)
+       7. Timeline (official view)
+       8. Status change (official view)
+       9. Init on page load
+    ════════════════════════════════════════════════════════ */
+
+    // ── Chart.js instances stored here so we can update them ──
+    let pieChartInstance = null;
+    let barChartInstance = null;
+
+    /* ────────────────────────────────────────────────────────
+       1. DATA HELPERS
+    ──────────────────────────────────────────────────────── */
+
+    // Read issues array from browser localStorage
+    function getIssues() {
+      return JSON.parse(localStorage.getItem('issues') || '[]');
+      /*
+        localStorage.getItem → reads stored string
+        JSON.parse → converts string back to JS array
+        || '[]' → fallback to empty array if nothing stored
+      */
+    }
+
+    // Save issues array back to localStorage
+    function saveIssues(issues) {
+      localStorage.setItem('issues', JSON.stringify(issues));
+      /*
+        JSON.stringify → converts array to string for storage
+        setItem → saves to browser storage (persists after close)
+      */
+    }
+
+    /* ────────────────────────────────────────────────────────
+       2. COUNT-UP ANIMATION
+       Makes numbers animate from 0 up to the real value.
+       Creates a satisfying visual effect when page loads.
+    ──────────────────────────────────────────────────────── */
+    function animateCount(elementId, targetValue) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+
+      let current = 0;
+      const step = Math.ceil(targetValue / 25); // how much to add each tick
+      /*
+        targetValue / 25 → reach target in ~25 steps
+        Math.ceil → round up to whole number
+      */
+
+      const timer = setInterval(function() {
+        /*
+          setInterval(function, ms) → runs the function every X milliseconds
+          Like a repeating clock tick
+        */
+        current += step;
+        if (current >= targetValue) {
+          current = targetValue; // don't overshoot
+          clearInterval(timer);  // stop the timer
+        }
+        el.innerText = current;
+      }, 35); // runs every 35ms → smooth animation
+    }
+
+    /* ────────────────────────────────────────────────────────
+       3. CHARTS — Using Chart.js library
+       Chart.js is loaded from CDN at the top of the page.
+       It draws onto <canvas> elements.
+    ──────────────────────────────────────────────────────── */
+
+    function renderCharts(open, progress, resolved, categoryData) {
+
+      const total = open + progress + resolved;
+
+      // ── PIE CHART — Status breakdown ──────────
+      const pieCtx = document.getElementById('pieChart').getContext('2d');
+      /*
+        getContext('2d') → gets the 2D drawing context of the canvas
+        Chart.js needs this to draw on it
+      */
+
+      // Destroy old chart if it exists (prevents double-draw on re-render)
+      if (pieChartInstance) pieChartInstance.destroy();
+
+      if (total === 0) {
+        // If no issues, draw a grey placeholder chart
+        pieChartInstance = new Chart(pieCtx, {
+          type: 'doughnut',
+          data: {
+            labels: ['No Data'],
+            datasets: [{ data: [1], backgroundColor: ['#e2e8f0'], borderWidth: 0 }]
+          },
+          options: {
+            cutout: '68%',
+            plugins: { legend: { display: false }, tooltip: { enabled: false } }
+          }
+        });
+      } else {
+        pieChartInstance = new Chart(pieCtx, {
+          type: 'doughnut',  // doughnut = pie with a hole
+          data: {
+            labels: ['Open', 'In Progress', 'Resolved'],
+            datasets: [{
+              data: [open, progress, resolved],
+              backgroundColor: ['#ff9933', '#a78bfa', '#4ade80'],
+              /*
+                backgroundColor → fill color for each slice
+                Matches: saffron=Open, purple=InProgress, mint=Resolved
+              */
+              borderWidth: 2,
+              borderColor: '#ffffff',
+              hoverOffset: 8  // slice pops out slightly on hover
+            }]
+          },
+          options: {
+            cutout: '68%',   // 68% hole = thinner donut ring
+            plugins: {
+              legend: { display: false }, // we use our custom legend below
+              tooltip: {
+                callbacks: {
+                  /*
+                    callbacks.label → customize the tooltip text
+                    label = the text shown when hovering over a slice
+                  */
+                  label: function(ctx) {
+                    const pct = ((ctx.parsed / total) * 100).toFixed(1);
+                    return ' ' + ctx.label + ': ' + ctx.parsed + ' (' + pct + '%)';
+                  }
+                }
+              }
+            },
+            animation: { animateRotate: true, duration: 800 }
+            // animateRotate → chart spins in when it first appears
+          }
+        });
+      }
+
+      // ── BAR CHART — Issues by category ────────
+      const barCtx = document.getElementById('barChart').getContext('2d');
+      if (barChartInstance) barChartInstance.destroy();
+
+      const cats   = Object.keys(categoryData);   // ['Electricity', 'Sanitation', ...]
+      const counts = Object.values(categoryData);  // [3, 2, ...]
+      /*
+        Object.keys → gets all property names of an object
+        Object.values → gets all values of an object
+      */
+
+      barChartInstance = new Chart(barCtx, {
+        type: 'bar',
+        data: {
+          labels: cats.length ? cats : ['No Data'],
+          datasets: [{
+            label: 'Issues',
+            data: counts.length ? counts : [0],
+            backgroundColor: [
+              '#ff9933', '#a78bfa', '#4ade80',
+              '#38bdf8', '#fb7185', '#fbbf24'
+            ],
+            borderRadius: 8,
+            /* borderRadius → rounds the top corners of each bar */
+            borderSkipped: false
+          }]
+        },
+        options: {
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            /*
+              scales → configures the chart axes (X and Y)
+            */
+            y: {
+              beginAtZero: true,
+              /* beginAtZero: true → Y axis starts at 0, not the minimum value */
+              ticks: {
+                stepSize: 1,
+                font: { family: 'Poppins', size: 11 }
+              },
+              grid: { color: 'rgba(0,0,0,0.05)' }
+            },
+            x: {
+              ticks: { font: { family: 'Poppins', size: 11 } },
+              grid: { display: false }
+            }
+          },
+          animation: { duration: 700 }
+        }
+      });
+    }
+
+    /* ────────────────────────────────────────────────────────
+       4. RENDER ISSUE CARDS
+       Reads issues from storage, builds HTML cards,
+       updates stat numbers, draws charts.
+    ──────────────────────────────────────────────────────── */
+    function renderDashboard() {
+
+      const container = document.getElementById('issuesContainer');
+      if (!container) return;
+
+      const issues = getIssues();
+      container.innerHTML = '';
+
+      // Count by status
+      let open = 0, progress = 0, resolved = 0;
+      // Count by category: { Electricity: 2, Sanitation: 1, ... }
+      const catCount = {};
+
+      // ── Empty state ──
+      if (issues.length === 0) {
+        container.innerHTML =
+          '<div class="empty-state">' +
+          '<i class="fas fa-inbox"></i>' +
+          '<h3>No issues reported yet</h3>' +
+          '<p>Be the first to report a civic issue in your area.</p>' +
+          '<a href="report.html">+ Report an Issue</a>' +
+          '</div>';
+
+        // Set stats to 0
+        ['totalCount','openCount','progressCount','resolvedCount']
+          .forEach(function(id) { document.getElementById(id).innerText = '0'; });
+
+        // Draw empty charts
+        renderCharts(0, 0, 0, {});
+        renderTimeline(issues);
+        return;
+      }
+
+      // ── Build cards ──
+      issues.forEach(function(issue, idx) {
+
+        // Count statuses
+        if (issue.status === 'Open')         open++;
+        if (issue.status === 'In Progress')  progress++;
+        if (issue.status === 'Resolved')     resolved++;
+
+        // Count categories
+        catCount[issue.category] = (catCount[issue.category] || 0) + 1;
+        /*
+          catCount[issue.category] → look up existing count for this category
+          || 0 → if doesn't exist yet, use 0
+          + 1 → add 1 to the count
+        */
+
+        // Pick classes based on status
+        let cardClass  = 'ic-open';
+        let badgeClass = 'badge-open';
+        let icon       = '🔴';
+
+        if (issue.status === 'In Progress') { cardClass = 'ic-progress'; badgeClass = 'badge-progress'; icon = '🟡'; }
+        if (issue.status === 'Resolved')    { cardClass = 'ic-resolved'; badgeClass = 'badge-resolved'; icon = '🟢'; }
+
+        const div = document.createElement('div');
+        div.className = 'issue-card ' + cardClass;
+        div.dataset.status = issue.status;
+        div.dataset.index  = idx; // store position for status updates
+        div.style.animationDelay = (idx * 0.06) + 's';
+
+        div.innerHTML =
+          '<div class="card-header">' +
+          '  <span class="card-title">' + issue.title + '</span>' +
+          '  <span class="badge ' + badgeClass + '">' + icon + ' ' + issue.status + '</span>' +
+          '</div>' +
+          '<p class="card-desc">' + issue.description + '</p>' +
+          '<div class="card-footer">' +
+          '  <span class="tag"><i class="fas fa-tag"></i> ' + issue.category + '</span>' +
+          /*
+            The select dropdown below is only VISIBLE in official mode.
+            It lets officials change the status of an issue directly on the card.
+            onchange="updateStatus(this)" calls our function when selection changes.
+          */
+          '  <select class="status-select" onchange="updateStatus(this, ' + idx + ')">' +
+          '    <option' + (issue.status === 'Open'         ? ' selected' : '') + '>Open</option>' +
+          '    <option' + (issue.status === 'In Progress'  ? ' selected' : '') + '>In Progress</option>' +
+          '    <option' + (issue.status === 'Resolved'     ? ' selected' : '') + '>Resolved</option>' +
+          '  </select>' +
+          /*
+            "selected" attribute → pre-selects the current status in the dropdown
+            Conditional: if issue.status matches, add "selected", else add ""
+          */
+          '</div>';
+
+        container.appendChild(div);
+      });
+
+      // ── Update stat counters with animation ──
+      animateCount('totalCount',    issues.length);
+      animateCount('openCount',     open);
+      animateCount('progressCount', progress);
+      animateCount('resolvedCount', resolved);
+
+      // ── Draw the charts ──
+      renderCharts(open, progress, resolved, catCount);
+
+      // ── Render timeline (shows in official view) ──
+      renderTimeline(issues);
+    }
+
+    /* ────────────────────────────────────────────────────────
+       5. FILTER BUTTONS
+    ──────────────────────────────────────────────────────── */
+    function filterIssues(status, btn) {
+      document.querySelectorAll('.filter-btn').forEach(function(b) {
+        b.classList.remove('active');
+      });
+      btn.classList.add('active');
+
+      document.querySelectorAll('.issue-card').forEach(function(card) {
+        card.style.display = (status === 'all' || card.dataset.status === status) ? '' : 'none';
+      });
+    }
+
+    /* ────────────────────────────────────────────────────────
+       6. VIEW TOGGLE — Public ↔ Official
+       Public view: read-only for citizens
+       Official view: shows timeline + status dropdowns on cards
+    ──────────────────────────────────────────────────────── */
+    function setView(mode) {
+
+      const btnPublic   = document.getElementById('btnPublic');
+      const btnOfficial = document.getElementById('btnOfficial');
+      const timeline    = document.getElementById('timelineCard');
+
+      if (mode === 'official') {
+        // Add class to body — CSS uses this to show status selects
+        document.body.classList.add('official-mode');
+        btnOfficial.classList.add('active');
+        btnPublic.classList.remove('active');
+        if (timeline) timeline.style.display = 'block';
+        /*
+          style.display = 'block' → makes hidden element visible
+        */
+      } else {
+        document.body.classList.remove('official-mode');
+        btnPublic.classList.add('active');
+        btnOfficial.classList.remove('active');
+        if (timeline) timeline.style.display = 'none';
+      }
+    }
+
+    /* ────────────────────────────────────────────────────────
+       7. RECENT ACTIVITY TIMELINE
+       Shows last 5 issues as a vertical timeline list.
+       Only visible in official view.
+    ──────────────────────────────────────────────────────── */
+    function renderTimeline(issues) {
+
+      const list = document.getElementById('timelineList');
+      if (!list) return;
+
+      list.innerHTML = '';
+
+      // Take last 5 issues (most recent) — slice(-5) gets last 5 items
+      const recent = issues.slice(-5).reverse();
+      /*
+        .slice(-5) → last 5 items of array
+        .reverse()  → newest first
+      */
+
+      if (recent.length === 0) {
+        list.innerHTML = '<li style="padding:20px;text-align:center;color:#94a3b8;font-size:0.85rem;">No recent activity</li>';
+        return;
+      }
+
+      recent.forEach(function(issue, i) {
+
+        let dotClass = 'open';
+        let dotIcon  = 'fas fa-exclamation';
+        if (issue.status === 'In Progress') { dotClass = 'progress'; dotIcon = 'fas fa-spinner'; }
+        if (issue.status === 'Resolved')    { dotClass = 'resolved'; dotIcon = 'fas fa-check'; }
+
+        const li = document.createElement('li');
+        li.className = 'timeline-item';
+        li.style.animationDelay = (i * 0.08) + 's';
+
+        li.innerHTML =
+          '<div class="t-dot ' + dotClass + '"><i class="' + dotIcon + '"></i></div>' +
+          '<div class="t-content">' +
+          '  <div class="t-title">' + issue.title + '</div>' +
+          '  <div class="t-meta">' + issue.category + ' &bull; Status: ' + issue.status + '</div>' +
+          '</div>';
+
+        list.appendChild(li);
+      });
+    }
+
+    /* ────────────────────────────────────────────────────────
+       8. UPDATE STATUS (Official view)
+       Called when official changes the status dropdown on a card.
+       Saves the change to localStorage and re-renders everything.
+    ──────────────────────────────────────────────────────── */
+    function updateStatus(selectEl, index) {
+      /*
+        selectEl → the <select> element that was changed
+        index    → position of this issue in the array
+      */
+
+      const newStatus = selectEl.value; // the newly selected option
+
+      const issues = getIssues();
+      issues[index].status = newStatus; // update just this issue's status
+      saveIssues(issues);               // save back to localStorage
+
+      // Re-render the whole dashboard to reflect the change
+      renderDashboard();
+
+      // Visual feedback toast
+      showToast('Status updated to: ' + newStatus);
+    }
+
+    /* ────────────────────────────────────────────────────────
+       TOAST NOTIFICATION
+       Small popup message at bottom of screen.
+       Appears briefly then fades away.
+    ──────────────────────────────────────────────────────── */
+    function showToast(msg) {
+
+      // Remove any existing toast first
+      const old = document.getElementById('toast');
+      if (old) old.remove();
+
+      const toast = document.createElement('div');
+      toast.id = 'toast';
+      toast.innerText = msg;
+
+      // Style the toast directly via JavaScript
+      Object.assign(toast.style, {
+        /*
+          Object.assign(target, source) → copies properties from source to target
+          Here we set multiple CSS properties at once
+        */
+        position:     'fixed',
+        bottom:       '30px',
+        left:         '50%',
+        transform:    'translateX(-50%)',
+        background:   '#0b1d3a',
+        color:        'white',
+        padding:      '12px 24px',
+        borderRadius: '30px',
+        fontSize:     '0.85rem',
+        fontFamily:   'Poppins, sans-serif',
+        fontWeight:   '600',
+        boxShadow:    '0 8px 24px rgba(0,0,0,0.25)',
+        zIndex:       '9999',
+        opacity:      '0',
+        transition:   'opacity 0.3s'
+      });
+
+      document.body.appendChild(toast);
+
+      // Fade in
+      setTimeout(function() { toast.style.opacity = '1'; }, 10);
+
+      // Fade out and remove after 2.5 seconds
+      setTimeout(function() {
+        toast.style.opacity = '0';
+        setTimeout(function() { toast.remove(); }, 300);
+      }, 2500);
+    }
+
+    /* ────────────────────────────────────────────────────────
+       9. INIT — Run when page loads
+    ──────────────────────────────────────────────────────── */
+    window.onload = function() {
+      renderDashboard();
+    };
+
+  </script>
+</body>
+</html>

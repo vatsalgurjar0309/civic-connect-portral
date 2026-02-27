@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<!-- DOCTYPE tells the browser this is a modern HTML5 page -->
+<html lang="en">
+<head>
+  <!-- meta charset: ensures special characters (like Hindi) display correctly -->
+  <meta charset="UTF-8">
+  <!-- viewport: makes the page responsive on mobile phones -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Indore Smart City | Home</title>
+  <!-- Link our CSS file — this styles the entire page -->
+  <link rel="stylesheet" href="css/style.css">
+  <!-- Google Fonts — loads our custom fonts from the internet -->
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;800&family=Hind:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+<!-- ═══════════════════════════════════════
+     NAVBAR — Fixed top navigation bar
+     Stays visible as you scroll down.
+     ══════════════════════════════════════ -->
+<nav class="navbar">
+  <!-- Logo / Brand name on the left -->
+  <h2>Indore <span>Smart</span> City</h2>
+
+  <!-- Navigation links on the right -->
+  <div class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="report.html">Report Issue</a>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="contact.html">Contact</a>
+  </div>
+</nav>
+
+
+<!-- ═══════════════════════════════════════
+     HERO SECTION — Full-screen image slideshow
+     
+     Each .slide div has a background-image set inline.
+     CSS positions them all stacked on top of each other.
+     JavaScript cycles the "active" class every 3.5s.
+     The .overlay sits on top with the headline text.
+     ══════════════════════════════════════ -->
+<div class="hero">
+  <div class="slide active" style="background-image:url('images/rajwada.jpg')"></div>
+  <div class="slide" style="background-image:url('images/iloveindore.jpg')"></div>
+  <div class="slide" style="background-image:url('images/56dukan.jpg')"></div>
+  <div class="slide" style="background-image:url('images/railway.jpg')"></div>
+  <div class="slide" style="background-image:url('images/c21.jpg')"></div>
+
+  <!-- Text overlay with title and CTA button -->
+  <div class="overlay">
+    <div class="overlay-content animate-in">
+      <h1>Indore Smart City Portal</h1>
+      <p>Empowering Citizens • Digitizing Governance • Building a Smarter Indore</p>
+      <!-- CTA = Call To Action — main action button -->
+      <a href="report.html" class="hero-btn">Report an Issue →</a>
+    </div>
+  </div>
+
+  <!-- Dots below the slideshow to indicate current slide -->
+  <div class="slide-dots">
+    <div class="dot active"></div>
+    <div class="dot"></div>
+    <div class="dot"></div>
+    <div class="dot"></div>
+    <div class="dot"></div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════
+     SMART STRIP — Tricolor divider line
+     Just a visual separator in Indian flag colors.
+     ══════════════════════════════════════ -->
+<div class="smart-strip"></div>
+
+
+<!-- ═══════════════════════════════════════
+     FEATURE CARDS SECTION
+     Three cards explaining what this portal does.
+     ══════════════════════════════════════ -->
+<section class="section">
+  <h2 class="section-title">How It <span>Works</span></h2>
+
+  <div class="cards">
+    <!-- Card 1 -->
+    <div class="card">
+      <img src="images/nigam.jpg" alt="Nagar Nigam Indore">
+      <div class="card-body">
+        <h3>Report Civic Issues</h3>
+        <p>Raise complaints digitally for faster resolution. Broken roads, faulty streetlights, garbage — report it all.</p>
+        <a href="report.html" class="card-link">Report Now →</a>
+      </div>
+    </div>
+
+    <!-- Card 2 -->
+    <div class="card">
+      <img src="images/rajwada-clean.jpg" alt="Clean Rajwada">
+      <div class="card-body">
+        <h3>Track Progress</h3>
+        <p>Monitor issue resolution transparently. See Open, In-Progress, and Resolved status in real time.</p>
+        <a href="dashboard.html" class="card-link">View Dashboard →</a>
+      </div>
+    </div>
+
+    <!-- Card 3 -->
+    <div class="card">
+      <img src="images/c21.jpg" alt="Smart Infrastructure">
+      <div class="card-body">
+        <h3>Smart Infrastructure</h3>
+        <p>Modern urban planning and governance. Indore — India's cleanest city — setting an example for all.</p>
+        <a href="contact.html" class="card-link">Contact Us →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════
+     STATS STRIP — Quick numbers
+     ══════════════════════════════════════ -->
+<section style="background: #0b1d3a; padding: 50px; text-align:center;">
+  <div style="display:flex; justify-content:center; gap:60px; flex-wrap:wrap;">
+    <div>
+      <div style="font-family:'Baloo 2',sans-serif; font-size:48px; font-weight:800; color:#FF6B00;">7×</div>
+      <div style="color:rgba(255,255,255,0.7); font-size:14px; margin-top:4px;">Cleanest City in India</div>
+    </div>
+    <div>
+      <div style="font-family:'Baloo 2',sans-serif; font-size:48px; font-weight:800; color:#FF6B00;">35L+</div>
+      <div style="color:rgba(255,255,255,0.7); font-size:14px; margin-top:4px;">Citizens Served</div>
+    </div>
+    <div>
+      <div style="font-family:'Baloo 2',sans-serif; font-size:48px; font-weight:800; color:#FF6B00;">85+</div>
+      <div style="color:rgba(255,255,255,0.7); font-size:14px; margin-top:4px;">Wards in City</div>
+    </div>
+    <div>
+      <div style="font-family:'Baloo 2',sans-serif; font-size:48px; font-weight:800; color:#FF6B00;">24/7</div>
+      <div style="color:rgba(255,255,255,0.7); font-size:14px; margin-top:4px;">Portal Accessible</div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════
+     FOOTER
+     ══════════════════════════════════════ -->
+<footer>
+  © 2026 <strong>Indore Smart City</strong> | Indore Municipal Corporation | Government Initiative
+</footer>
+
+
+<!-- JavaScript file — loaded LAST so all HTML elements exist when JS runs -->
+<script src="js/script.js"></script>
+</body>
+</html>
